@@ -1,0 +1,62 @@
+# Run in a fresh PowerShell process after a Release build. No game instance or save is used.
+param([Parameter(Mandatory)][string]$GameRoot)
+$ErrorActionPreference = 'Stop'
+$managed = Join-Path $GameRoot 'HornyVilla_Data\Managed'
+foreach ($name in 'UnityEngine.CoreModule','UnityEngine.UI','UnityEngine.UIModule','UnityEngine.InputLegacyModule',
+        'UnityEngine.TextRenderingModule','UniRx','Zenject','Zenject-usage','UnityEngine.AnimationModule','spine-csharp','spine-unity','Assembly-CSharp') {
+    [void][Reflection.Assembly]::LoadFrom("$managed\$name.dll")
+}
+foreach ($name in 'Mono.Cecil','MonoMod.Utils','MonoMod.RuntimeDetour','0Harmony','BepInEx') {
+    [void][Reflection.Assembly]::LoadFrom("$GameRoot\BepInEx\core\$name.dll")
+}
+$mod = [Reflection.Assembly]::LoadFrom("$PSScriptRoot\..\bin\Release\netstandard2.1\HornyVillaPatches.dll")
+$flags = [Reflection.BindingFlags]'Static,NonPublic'
+$ui = $mod.GetType('HornyVillaPatches.UiText', $true)
+$select = $ui.GetMethod('Select', $flags)
+$lookup = $ui.GetMethod('T', $flags)
+$tables = $mod.GetType('HornyVillaPatches.PanelTable', $true).GetField('All', $flags).GetValue($null)
+$instance = [Reflection.BindingFlags]'Instance,NonPublic'
+# Read only the first row of each export. The Girls data rows require a running game.
+$dataType = $mod.GetType('HornyVillaPatches.PanelData', $true)
+$reader = [Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject($dataType)
+$export = $dataType.GetMethod('Export', $instance)
+function Get-CsvHeading([int]$tab) {
+    $sequence = $export.Invoke($reader, @($tab, $null))
+    return [Linq.Enumerable]::First[string[]]($sequence) -join ','
+}
+$english = for ($i = 0; $i -lt $tables.Length; $i++) { Get-CsvHeading $i }
+if (!$english[4].StartsWith('#,Character name,Current Skin,')) {throw 'Unexpected Girls CSV schema'}
+$girls = $tables[4]
+$restore = $girls.GetType().GetMethod('Restore', $instance)
+$preference = $girls.GetType().GetProperty('Preference', $instance)
+$selection = $mod.GetType('HornyVillaPatches.LocalOptions').GetProperty('SelectedTab', $flags)
+$selection.SetValue($null, 4)
+$restore.Invoke($girls, @('Level|True|143.5'))
+$keys = $null
+foreach ($code in 'fr','de','es','it','pt','tr','pl','ru','zh','zh-TW') {
+    $select.Invoke($null, @($code))
+    $words = $ui.GetField('words', $flags).GetValue($null)
+    if ($words.Count -lt 164 -or $words['Overview'] -eq 'Overview') {throw "Language pack unavailable for $code"}
+    if ($keys -and (Compare-Object $keys @($words.Keys))) {throw "Different translation keys for $code"}
+    $keys = @($words.Keys)
+    for ($i = 0; $i -lt $tables.Length; $i++) {
+        if ((Get-CsvHeading $i) -cne $english[$i]) {throw "$code changed the CSV header on tab $i"}
+        $columns = $tables[$i].GetType().GetField('Columns', $instance).GetValue($tables[$i])
+        foreach ($column in $columns) {
+            $title = $column.GetType().GetField('Title', $instance).GetValue($column)
+            if ($title -notin '#','ID' -and !$words.ContainsKey($title)) {throw "$code missing heading $title"}
+        }
+    }
+    foreach ($term in $keys) {
+        if ([string]::IsNullOrWhiteSpace($words[$term]) -or $words[$term].Contains([char]0xfffd)) {throw "$code missing $term"}
+    }
+    if ($preference.GetValue($girls) -ne 'Level|True|143.5' -or $selection.GetValue($null) -ne 4) { throw 'Language changed preferences' }
+}
+foreach ($alias in @{'German'='de';'ZH-HANS-TW'='zh-TW';'ZH-HANS-CN'='zh';'Portuguese'='pt';'es-419'='es';'unknown'='en'}.GetEnumerator()) {
+    $select.Invoke($null, @($alias.Key))
+    if ($ui.GetProperty('Language', $flags).GetValue($null) -ne $alias.Value) {throw $alias.Key}
+    if ($lookup.Invoke($null,@('unmapped')) -ne 'unmapped') {throw 'Missing fallback'}
+}
+$select.Invoke($null,@('English'))
+if ($lookup.Invoke($null,@('Overview')) -ne 'Overview') {throw 'English fallback'}
+"Passed embedded translation, heading, CSV and preference checks ($($keys.Count) labels per language)"
