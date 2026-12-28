@@ -11,19 +11,19 @@ A Windows x64 BepInEx plugin offering Gallery, Summaries of unlocked stuff, Bugf
 4. Start the game. **Overview** opens the first time the game is ready. Use **F8** or the backtick key to toggle the panel. **Toggles** controls automatic opening and both reward display options.
 
 ## Features
-- Feature: Search owned characters, skins and decorations. Use **Show** to find characters, decorations and rooms on the current map when their location is available.
+- Feature: List and search unlocked characters, skins, rooms and villa decorations. Move the camera to characters, rooms and decorations on the current map.
 - Feature: Gallery to view and compare animations and cards for characters and their skins.
 - Feature: Gallery of unlocked images from text messages.
 - Feature: Gallery of all your unlocked video-dates.
 - Feature: Review rooms you have started and re-read all your completed stories.
-- Feature: See positive balances for supported currencies, gift quantities and eligible Battle Pass rewards in **Balances**.
+- Feature: See nonzero currency balances, gift counts and available Battle Pass rewards in one place.
 - Feature: Export the filtered, sorted rows of a list to CSV.
 - Speedup: "Claim all" collects eligible rewards from season-pass events, rather than having to manually click each one.
 - Speedup: character collection grid fills fast even if you have a hundred girls!
 - Speedup: **Buy 10** gives a quick summary of everything you bought, rather than a very lengthy animation.
 - Speedup: Individual chest-opening animations are snappier.
-- Bugfix: Hide the **Events** badge when no visible event has a pending notification.
-- Bugfix: Free up board space by selling eligible, otherwise unsellable generators and mixers for one coin each.
+- Bugfix: Prevent the **Events** notification dot from appearing for completed or unavailable events.
+- Bugfix: Extra spawners could fill the board and leave you stuck. You can now sell them to make room.
 
 ## Build from source
 
