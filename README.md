@@ -7,7 +7,7 @@ A Windows x64 BepInEx plugin offering Gallery, Summaries of unlocked stuff, Bugf
 1. Make sure the game is closed.
 1. In Steam, open **Library**, right-click **Horny Villa** and choose **Manage → Browse local files**. Look for `HornyVilla.exe`.
 2. Download [BepInEx 5.4.23.5 for Windows x64](https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.5/BepInEx_win_x64_5.4.23.5.zip) from the [official release](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5). Extract its contents beside `HornyVilla.exe`. Run the game once through Steam, wait for the main screen, and exit.
-3. Get `HornyVillaPatches.dll` from the [latest release](https://github.com/DewiMorgan/hornyvillamod/releases/latest) under **Assets**, or build it below. Create `BepInEx\plugins\HornyVillaPatches` in the game folder and copy the dll file into it.
+3. Get `HornyVillaPatches.dll` from the [latest release](https://github.com/DewiMorgan-org/hornyvillamod/releases/latest) under **Assets**, or build it below. Create `BepInEx\plugins\HornyVillaPatches` in the game folder and copy the dll file into it.
 4. Start the game. **Overview** opens the first time the game is ready. Use **F8** or the backtick key to toggle the panel. **Toggles** controls automatic opening and both reward display options.
 
 ## Features
