@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][int]$Number, [string]$Gh = 'gh')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$repo = 'DewiMorgan/hornyvillamod'
+$repo = 'DewiMorgan-org/hornyvillamod'
 function Read-GitHubJson([string]$path) {
     $json = & $Gh api "repos/$repo/$path"
     if ($LASTEXITCODE) { throw "Could not check $path" }
