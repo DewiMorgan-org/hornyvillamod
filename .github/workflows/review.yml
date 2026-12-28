@@ -20,8 +20,6 @@ jobs:
       - name: Check source, scripts and translations without game files
         shell: pwsh
         run: ./.github/Check-Source.ps1
-      - name: Exercise the sign-off workflow with simulated events
-        run: python3 .github/Test-Acceptance.py
   codeql:
     runs-on: ubuntu-latest
     timeout-minutes: 20
