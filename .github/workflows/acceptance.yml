@@ -4,7 +4,12 @@ on:
     branches: [main]
     types: [opened, reopened, synchronize, edited]
 
+concurrency:
+  group: sign-off-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+
 permissions:
+  pull-requests: read
   statuses: write
 
 jobs:
@@ -19,28 +24,45 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          import json, os, subprocess
+          import json, os, re, subprocess
           with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event_file:
               event = json.load(event_file)
           pr = event["pull_request"]
           sha = pr["head"]["sha"]
-          old = event.get("changes", {}).get("body", {}).get("from") or ""
-          new = pr["body"] or ""
-          label = f"Accept after testing and review of `{sha}`"
-          def checked(body):
-              return any(line.strip() in (f"- [x] {label}", f"- [X] {label}") for line in body.splitlines())
-          state = "pending"
-          if event["action"] == "edited":
-              if checked(old) == checked(new):
-                  raise SystemExit(0)
-              owner = event["repository"]["owner"]["id"]
-              if (event["sender"]["id"] == owner and checked(new)
-                      and f"- [ ] {label}" in old.splitlines()):
-                  state = "success"
           number = pr["number"]
-          detail = "Accepted" if state == "success" else "Waiting for owner testing and review"
+          owner, repo = os.environ["GITHUB_REPOSITORY"].split("/")
+          # Runs may start out of order. Always read the two latest body versions.
+          query = "query($owner:String!, $repo:String!, $number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){headRefOid body userContentEdits(first:2){nodes{editor{login} diff}}}}}"
+          result = subprocess.check_output([
+              "gh", "api", "graphql", "-f", "query=" + query, "-f", "owner=" + owner,
+              "-f", "repo=" + repo, "-F", f"number={number}"
+          ])
+          live = json.loads(result)["data"]["repository"]["pullRequest"]
+          if live["headRefOid"] != sha:
+              raise SystemExit(0)
+          edits = live["userContentEdits"]["nodes"]
+          label = f"Accept after testing and review of `{sha}`"
+          def decision(body):
+              lines = [line.strip() for line in (body or "").splitlines()]
+              votes = [line for line in lines if line.endswith(label)]
+              hashes = [line for line in lines if line.startswith("**DLL SHA-256**")]
+              if len(votes) == len(hashes) == 1:
+                  digest = re.fullmatch(r"\*\*DLL SHA-256\*\* `([A-F0-9]{64})`", hashes[0])
+                  if digest:
+                      return votes[0], digest[1]
+              return None, None
+          state = "pending"
+          detail = f"Waiting for owner testing and review on PR #{number}"
+          if len(edits) == 2:
+              current, previous = edits
+              vote, digest = decision(live["body"])
+              if (current["diff"] == live["body"] and (current["editor"] or {}).get("login") == owner
+                      and digest and vote in (f"- [x] {label}", f"- [X] {label}")
+                      and decision(previous["diff"]) == (f"- [ ] {label}", digest)):
+                  state = "success"
+                  detail = f"PR #{number} accepted DLL {digest}"
           subprocess.run([
-              "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/statuses/{sha}",
+              "gh", "api", f"repos/{owner}/{repo}/statuses/{sha}",
               "--silent", "-f", "context=human-acceptance", "-f", f"state={state}",
-              "-f", f"description={detail} on PR #{number}", "-f", "target_url=" + pr["html_url"]
+              "-f", f"description={detail}", "-f", "target_url=" + pr["html_url"]
           ], check=True)

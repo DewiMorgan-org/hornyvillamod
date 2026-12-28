@@ -11,11 +11,11 @@
 1. Check status and fetch origin/main before editing. Start a topic branch from current main. Preserve existing work. Review the changes, bump the plugin and project version together, and build Debug and Release. Run all offline tests in fresh processes and the opt-in analyzer build. Resolve actionable findings.
 2. Review the staged diff and run `.github/Check-Source.ps1`. Fetch main again before committing. Integrate any new work, repeat checks and never force-push. Commit and push only the topic branch. Keep main, tags and releases unchanged.
 3. Rebuild from a clean archive of the exact commit and compare SHA-256. Store the verified DLL under `bin/staged/<full HEAD SHA>/HornyVillaPatches.dll` and its bare uppercase SHA-256 in the adjacent `.dll.sha256` file.
-4. Open a same-repository PR to main with a summary, test plan, uppercase DLL hash and this **unchecked** line, replacing HEAD with the full 40-character commit ID.
+4. Open a same-repository PR to main with a summary, test plan, uppercase DLL hash on its own line formatted as **DLL SHA-256** followed by a space and the uppercase hash in backticks, and this **unchecked** line, replacing HEAD with the full 40-character commit ID.
 
        - [ ] Accept after testing and review of `HEAD`
 
-   A new commit requires a fresh unchecked line and hash. Resolve review findings and repeat staging for each revision. Wait for source and CodeQL checks. Use available free review tools and local fallback for quota limits. Only human-acceptance should remain pending.
+   Use a distinct branch tip per PR. Keep the acceptance click as the last description edit. After another description edit, uncheck and check again. A new commit requires a fresh unchecked line and hash. Resolve review findings and repeat staging for each revision. Wait for source and CodeQL checks. Use available free review tools and local fallback for quota limits. Only human-acceptance should remain pending.
 5. With the game closed, run `pwsh -File tools/Install-Staged.ps1 -GameDir <game-folder>` to back up and replace only the DLL and verify the installed hash. Open the PR in Firefox or Chrome for testing. Stop. Only the owner may tick the box after manual testing and code review. Never tick it on their behalf.
 
 ## Ship it
