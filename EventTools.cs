@@ -74,30 +74,37 @@ internal static class EventNotices
     {
         if (!____pimp || ____calendarQueue == null || ____minieventSettingsProvider == null || ____miniEventTabsManager == null) return;
         var check = __instance.gameObject.AddComponent<BadgeCheck>();
-        check.Badge = ____pimp;
-        check.HasNotice = () => Read(____calendarQueue, ____minieventSettingsProvider, ____miniEventTabsManager).Any(n => n.visible);
+        check.Initialize(____pimp, () => Read(____calendarQueue, ____minieventSettingsProvider, ____miniEventTabsManager)
+            .Any(n => n.visible));
     }
 }
 
 internal sealed class BadgeCheck : MonoBehaviour
 {
-    internal GameObject Badge = null!;
-    internal Func<bool> HasNotice = null!;
+    private GameObject badge = null!;
+    private Func<bool> hasNotice = null!;
+
+    internal void Initialize(GameObject target, Func<bool> predicate)
+    {
+        badge = target;
+        hasNotice = predicate;
+    }
+
     private float next;
     private bool suppressed;
     private void LateUpdate()
     {
-        if (!Badge || Time.unscaledTime < next || (!Badge.activeSelf && !suppressed)) return;
+        if (!badge || Time.unscaledTime < next || (!badge.activeSelf && !suppressed)) return;
         next = Time.unscaledTime + .4f;
         try
         {
-            bool visible = HasNotice();
-            if (Badge.activeSelf != visible) Badge.SetActive(visible);
+            bool visible = hasNotice();
+            if (badge.activeSelf != visible) badge.SetActive(visible);
             suppressed = !visible;
         }
         catch (Exception ex)
         {
-            if (suppressed) Badge.SetActive(true);
+            if (suppressed) badge.SetActive(true);
             Plugin.Trace(ex.Message);
             enabled = false;
         }

@@ -9,7 +9,7 @@ using Zenject;
 namespace HornyVillaPatches;
 
 // Keep internal identifiers, search data and spreadsheet columns independent of display language.
-internal static partial class UiText
+internal static class UiText
 {
     private static Dictionary<string, string> words = new(StringComparer.Ordinal);
     internal static string Language { get; private set; } = "en";
@@ -65,7 +65,6 @@ internal static partial class UiText
     internal static string Hint(string text)
     {
         if (Language == "en") return text;
-        string? result = null;
         if (text.StartsWith("Saved locally", StringComparison.Ordinal)) return T("Settings saved locally");
         if (text.StartsWith("Saved in ", StringComparison.Ordinal)) return T("Saved") + " · " + text.Substring(9);
         if (text.StartsWith("Event wallet  /", StringComparison.Ordinal)) return T("Event wallet") + text.Substring(12);
@@ -77,8 +76,6 @@ internal static partial class UiText
         if (words.TryGetValue(text, out var term)) return term;
         var prefix = Array.Find(prefixes, key => text.StartsWith(key + " ", StringComparison.Ordinal));
         if (prefix != null) return T(prefix) + text.Substring(prefix.Length);
-        ExtraHint(text, ref result);
-        if (result != null) return result;
         return text switch
         {
             "These preferences are saved on this computer." => T("Settings saved locally"),
@@ -123,8 +120,6 @@ internal static partial class UiText
             _ => T(text)
         };
     }
-
-    static partial void ExtraHint(string text, ref string? result);
 
     private static Font? chinese;
     internal static Font PanelFont()

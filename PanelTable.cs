@@ -81,7 +81,7 @@ internal sealed class PanelTable : IComparer<Row>
         // Game names and paths are already localized, even if a name matches a UI word.
         string heading = Columns[index].Title;
         if (heading is "Girl" or "Path" || (heading == "Name" && Name is not
-            ("Toggles" or "Overview" or "Balances" or "Rewards" or "Privacy" or "Stories")))
+            ("Toggles" or "Overview" or "Balances" or "Stories")))
             return value;
         return UiText.Hint(value);
     }
@@ -104,8 +104,10 @@ internal sealed class PanelTable : IComparer<Row>
     public int Compare(Row? left, Row? right)
     {
         if (left == null || right == null) return (left != null).CompareTo(right != null);
-        var a = Display(left, Column);
-        var b = Display(right, Column);
+        // Rarity names are translated for display. Compare the original enum keys.
+        bool rank = Columns[Column].Title == "Rank";
+        var a = rank ? left.DisplayCell(Column, Name == "Girls") : Display(left, Column);
+        var b = rank ? right.DisplayCell(Column, Name == "Girls") : Display(right, Column);
         bool emptyA = a is "" or "—", emptyB = b is "" or "—";
         if (emptyA || emptyB) return emptyA.CompareTo(emptyB);
         int order;
@@ -116,7 +118,7 @@ internal sealed class PanelTable : IComparer<Row>
             if (x.HasValue != y.HasValue) return x.HasValue ? -1 : 1;
             order = x.HasValue ? Nullable.Compare(x, y) : CompareText(a, b);
         }
-        else if (Columns[Column].Title == "Rank" && Enum.TryParse<Rarity>(a, out var rankA)
+        else if (rank && Enum.TryParse<Rarity>(a, out var rankA)
                  && Enum.TryParse<Rarity>(b, out var rankB))
             order = rankA.CompareTo(rankB);
         else order = CompareText(a, b);
@@ -131,21 +133,25 @@ internal sealed class PanelTable : IComparer<Row>
         {
             if (Digit(a[i]) && Digit(b[j]))
             {
-                while (i < a.Length && a[i] == '0') i++;
-                while (j < b.Length && b[j] == '0') j++;
-                int x = i, y = j;
-                while (i < a.Length && Digit(a[i])) i++;
-                while (j < b.Length && Digit(b[j])) j++;
-                int length = (i - x).CompareTo(j - y);
-                if (length != 0) return length;
-                int number = string.CompareOrdinal(a, x, b, y, i - x);
-                if (number != 0) return number;
+                int order = CompareDigits(a, ref i, b, ref j);
+                if (order != 0) return order;
                 continue;
             }
             int letter = char.ToUpperInvariant(a[i++]).CompareTo(char.ToUpperInvariant(b[j++]));
             if (letter != 0) return letter;
         }
         return (a.Length - i).CompareTo(b.Length - j);
+    }
+
+    private static int CompareDigits(string a, ref int i, string b, ref int j)
+    {
+        while (i < a.Length && a[i] == '0') i++;
+        while (j < b.Length && b[j] == '0') j++;
+        int x = i, y = j;
+        while (i < a.Length && Digit(a[i])) i++;
+        while (j < b.Length && Digit(b[j])) j++;
+        int length = (i - x).CompareTo(j - y);
+        return length != 0 ? length : string.CompareOrdinal(a, x, b, y, i - x);
     }
 
     private static bool Digit(char c) => c >= '0' && c <= '9';

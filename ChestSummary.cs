@@ -134,6 +134,11 @@ internal sealed partial class PanelData
             var language = game ? game.Container.TryResolve<GreenT.Localizations.LocalizationService>() : null;
             return Local(language, reward.GetName(), fallback);
         }
-        catch { return fallback; }
+        catch (Exception ex)
+        {
+            // A missing reward label must not interrupt a batch that was already granted.
+            Plugin.Trace("Reward name unavailable. " + ex.Message);
+            return fallback;
+        }
     }
 }

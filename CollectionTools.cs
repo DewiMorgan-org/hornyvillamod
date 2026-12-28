@@ -28,12 +28,9 @@ internal sealed partial class PanelData
     private static string Local(LocalizationService? service, string key, string fallback)
     {
         if (service == null || string.IsNullOrWhiteSpace(key)) return fallback;
-        try
-        {
-            string text = service.Text(key);
-            return string.IsNullOrWhiteSpace(text) || text == key ? fallback : text;
-        }
-        catch { return fallback; }
+        // LocalizationService.Text returns the key itself for a missing translation.
+        string text = service.Text(key);
+        return string.IsNullOrWhiteSpace(text) || text == key ? fallback : text;
     }
 
     private List<Row> Catalog(DiContainer c, int tab, Currencies? balance)

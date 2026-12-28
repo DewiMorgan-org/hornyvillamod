@@ -32,6 +32,12 @@ $preference = $girls.GetType().GetProperty('Preference', $instance)
 $selection = $mod.GetType('HornyVillaPatches.LocalOptions').GetProperty('SelectedTab', $flags)
 $selection.SetValue($null, 4)
 $restore.Invoke($girls, @('Level|True|143.5'))
+$rowType = $mod.GetType('HornyVillaPatches.PanelData+Row', $true)
+$ranks = foreach ($key in [Enum]::GetNames([StripClub.Model.Cards.Rarity])) {
+    $row = $rowType.GetConstructors($instance)[0].Invoke(@('Example', '', '', '', $null))
+    $rowType.GetMethod('Fields', $instance).Invoke($row, (, [object[]]@(1,$key)))
+}
+$compare = $girls.GetType().GetMethod('Compare')
 $keys = $null
 foreach ($code in 'fr','de','es','it','pt','tr','pl','ru','zh','zh-TW') {
     $select.Invoke($null, @($code))
@@ -39,6 +45,11 @@ foreach ($code in 'fr','de','es','it','pt','tr','pl','ru','zh','zh-TW') {
     if ($words.Count -lt 164 -or $words['Overview'] -eq 'Overview') {throw "Language pack unavailable for $code"}
     if ($keys -and (Compare-Object $keys @($words.Keys))) {throw "Different translation keys for $code"}
     $keys = @($words.Keys)
+    $restore.Invoke($girls, @('Rank|False|0'))
+    for ($r = 1; $r -lt $ranks.Length; $r++) {
+        if ($compare.Invoke($girls, @($ranks[$r-1], $ranks[$r])) -ge 0) {throw "$code rank order changed"}
+    }
+    $restore.Invoke($girls, @('Level|True|143.5'))
     for ($i = 0; $i -lt $tables.Length; $i++) {
         if ((Get-CsvHeading $i) -cne $english[$i]) {throw "$code changed the CSV header on tab $i"}
         $columns = $tables[$i].GetType().GetField('Columns', $instance).GetValue($tables[$i])

@@ -26,9 +26,8 @@ public class Plugin : BaseUnityPlugin
             types = ex.Types.Where(t => t != null).Cast<Type>().ToArray();
             Warn("Unavailable game types", ex);
         }
-        foreach (var type in types)
+        foreach (var type in types.Where(t => !t.IsNested && t.Namespace == typeof(Plugin).Namespace))
         {
-            if (type.IsNested || type.Namespace != typeof(Plugin).Namespace) continue;
             var harmony = new Harmony(Id + "." + type.Name);
             try
             {
