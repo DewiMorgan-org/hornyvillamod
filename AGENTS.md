@@ -6,6 +6,10 @@
 - Build Debug and Release, run every PowerShell test in a fresh process, review the staged diff, and verify the installed DLL hash after deployment.
 - Keep game libraries, generated files, logs, local settings and personal data out of Git. Back up the installed DLL outside the plugins directory before replacing it.
 
+## Licensing and assets
+
+Keep original contributions under CC0-1.0. Check provenance before committing. Do not bundle third-party assets, even with permission. Keep game art, audio, fonts, decompiled source and libraries out of Git and releases. Load assets from the local installation. Review embedded resources and release files as well as the source diff.
+
 ## Stage it
 
 ### Sync before staging
