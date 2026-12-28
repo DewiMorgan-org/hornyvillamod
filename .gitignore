@@ -6,5 +6,6 @@
 *.ini.tmp
 *.dll
 *.zip
+*.exe
 *.csv
 *.log

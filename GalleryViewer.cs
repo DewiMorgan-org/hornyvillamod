@@ -17,6 +17,7 @@ internal sealed partial class VillaPanel
     private int mediaAction;
     private readonly CompositeDisposable requests = new();
     private readonly List<GameObject> panes = new();
+    private readonly List<Button> desktopButtons = new();
     private readonly List<VillaPreview> models = new();
     private EyeView? playing;
     private float playbackTimeout;
@@ -54,6 +55,7 @@ internal sealed partial class VillaPanel
         full.gameObject.SetActive(!value);
         leavePreview.gameObject.SetActive(!value);
         previewTitle.gameObject.SetActive(!value);
+        foreach (var button in desktopButtons) button.gameObject.SetActive(!value);
         previewTitle.rectTransform.sizeDelta = new Vector2(358, 49);
         void Position(Button button, bool right)
         {
@@ -177,6 +179,17 @@ internal sealed partial class VillaPanel
             }
             else
             {
+                int modelId = media.Models[i];
+                if (DesktopViewer.Installed)
+                {
+                    var button = MakeButton(pane, UiText.T("Float on desktop"), 16, 16, 245, 40, () =>
+                    {
+                        try { DesktopViewer.Open(modelId); }
+                        catch (Exception ex) { Feedback("ScreenFamiliars · " + ex.GetBaseException().Message); }
+                    });
+                    desktopButtons.Add(button);
+                    button.gameObject.SetActive(!fullscreen);
+                }
                 requests.Add(data.LoadModel(media.Models[i]).Take(1).Subscribe(model => {
                     if (version != previewVersion) return;
                     try { models.Add(new VillaPreview(pane, model)); status.text = ""; }
@@ -216,6 +229,7 @@ internal sealed partial class VillaPanel
         models.Clear();
         foreach (var pane in panes) { pane.SetActive(false); Destroy(pane); }
         panes.Clear();
+        desktopButtons.Clear();
         if (!preview) return;
         SetFullscreen(false);
         preview.gameObject.SetActive(false);

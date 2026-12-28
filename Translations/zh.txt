@@ -1,4 +1,5 @@
 Overview=概览
+Float on desktop=显示到桌面
 Toggles=设置
 Balances=余额
 Events=活动

@@ -1,4 +1,5 @@
 Overview=Resumo
+Float on desktop=Exibir na área de trabalho
 Toggles=Opções
 Balances=Saldos
 Events=Eventos

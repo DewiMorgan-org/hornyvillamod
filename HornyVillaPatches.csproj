@@ -3,7 +3,7 @@
   <Import Project="Game.local.props" Condition="Exists('Game.local.props')" />
   <PropertyGroup>
     <AssemblyName>VillaTools</AssemblyName>
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
     <!-- Keep Release DLLs reproducible across a Git checkout and a source ZIP. -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -18,6 +18,10 @@
     <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(GameDir)\HornyVilla_Data\Managed</GameManagedDir>
     <BepInExCoreDir Condition="'$(BepInExCoreDir)' == ''">$(GameDir)\BepInEx\core</BepInExCoreDir>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Setup/**/*.cs" />
+  </ItemGroup>
 
   <!-- Opt in on development machines. These checks are not shipped with the plugin. -->
   <PropertyGroup Condition="'$(Review)' == 'true'">

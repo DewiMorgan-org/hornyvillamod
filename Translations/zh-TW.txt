@@ -1,4 +1,5 @@
 Overview=概覽
+Float on desktop=顯示於桌面
 Toggles=設定
 Balances=餘額
 Events=活動
