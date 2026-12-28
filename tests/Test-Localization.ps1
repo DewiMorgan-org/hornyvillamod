@@ -38,6 +38,18 @@ $ranks = foreach ($key in [Enum]::GetNames([StripClub.Model.Cards.Rarity])) {
     $rowType.GetMethod('Fields', $instance).Invoke($row, (, [object[]]@(1,$key)))
 }
 $compare = $girls.GetType().GetMethod('Compare')
+$natural = $girls.GetType().GetMethod('CompareText', $flags)
+foreach ($case in @(
+    @('Room 2', 'Room 10', -1),
+    @('Item 01-007', 'Item 1-7', 0),
+    @('Story 0', 'Story 000', 0),
+    @('Room 01B', 'room 1a', 1),
+    @('ID 100000000000000000000', 'ID 99999999999999999999', 1)
+)) {
+    $a, $b, $expected = $case
+    if ([Math]::Sign($natural.Invoke($null, @($a, $b))) -ne $expected -or
+        [Math]::Sign($natural.Invoke($null, @($b, $a))) -ne -$expected) { throw "Unexpected order for $a and $b" }
+}
 $keys = $null
 foreach ($code in 'fr','de','es','it','pt','tr','pl','ru','zh','zh-TW') {
     $select.Invoke($null, @($code))

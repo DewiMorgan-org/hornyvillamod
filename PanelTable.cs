@@ -145,13 +145,18 @@ internal sealed class PanelTable : IComparer<Row>
 
     private static int CompareDigits(string a, ref int i, string b, ref int j)
     {
-        while (i < a.Length && a[i] == '0') i++;
-        while (j < b.Length && b[j] == '0') j++;
-        int x = i, y = j;
-        while (i < a.Length && Digit(a[i])) i++;
-        while (j < b.Length && Digit(b[j])) j++;
-        int length = (i - x).CompareTo(j - y);
-        return length != 0 ? length : string.CompareOrdinal(a, x, b, y, i - x);
+        static (int start, int count) ReadDigits(string text, ref int cursor)
+        {
+            while (cursor < text.Length && text[cursor] == '0') cursor++;
+            int start = cursor;
+            while (cursor < text.Length && Digit(text[cursor])) cursor++;
+            return (start, cursor - start);
+        }
+
+        var x = ReadDigits(a, ref i);
+        var y = ReadDigits(b, ref j);
+        int length = x.count.CompareTo(y.count);
+        return length != 0 ? length : string.CompareOrdinal(a, x.start, b, y.start, x.count);
     }
 
     private static bool Digit(char c) => c >= '0' && c <= '9';
