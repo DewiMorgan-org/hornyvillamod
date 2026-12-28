@@ -8,18 +8,24 @@
 
 ## Stage it
 
+### Sync before staging
+
+After fetching main and before feature work, review the changes since the last synchronization with any maintained downstream edition. Use the maintainer's separate sync log. Check the recorded base is an ancestor of the source tip and inspect first-parent changes, including merge resolutions. Review only released or explicitly approved source work. If a checkpoint is missing, audit from the last known common release.
+
+Import relevant shared fixes as independent, public-safe edits with tests. Keep the public checkout isolated. Never fetch downstream history into it, merge a downstream branch, copy a whole tree, or publish internal identifiers, links or release settings. Check the entire proposed public history and tracked assets for accidental disclosure, and retest visibility, exports and installation. Record decisions, deferrals, source revision and destination revision in the separate log. Advance the checkpoint only after the destination has merged. Recheck both tips before committing and restage if relevant changes arrived.
+
+### Build and review
+
 1. Check status and fetch origin/main before editing. Start a topic branch from current main. Preserve existing work. Review the changes, bump the plugin and project version together, and build Debug and Release. Run all offline tests in fresh processes and the opt-in analyzer build. Resolve actionable findings.
 2. Review the staged diff and run `.github/Check-Source.ps1`. Fetch main again before committing. Integrate any new work, repeat checks and never force-push. Commit and push only the topic branch. Keep main, tags and releases unchanged.
 3. Rebuild from a clean archive of the exact commit and compare SHA-256. Store the verified DLL under `bin/staged/<full HEAD SHA>/HornyVillaPatches.dll` and its bare uppercase SHA-256 in the adjacent `.dll.sha256` file.
-4. Open a same-repository PR to main with a summary, test plan, uppercase DLL hash on its own line formatted as **DLL SHA-256** followed by a space and the uppercase hash in backticks, and this **unchecked** line, replacing HEAD with the full 40-character commit ID.
-
-       - [ ] Accept after testing and review of `HEAD`
-
-   Use a distinct branch tip per PR. Keep the acceptance click as the last description edit. After another description edit, uncheck and check again. A new commit requires a fresh unchecked line and hash. Resolve review findings and repeat staging for each revision. Wait for source and CodeQL checks. Use available free review tools and local fallback for quota limits. Only human-acceptance should remain pending.
-5. With the game closed, run `pwsh -File tools/Install-Staged.ps1 -GameDir <game-folder>` to back up and replace only the DLL and verify the installed hash. Open the PR in Firefox or Chrome for testing. Stop. Only the owner may tick the box after manual testing and code review. Never tick it on their behalf.
+4. Open a same-repository PR to main with a summary and a test plan. For release candidates, include the uppercase **DLL SHA-256** on its own line following that bold label, separated by a space and enclosed in backticks. Documentation and tooling PRs need no DLL, installation, version bump or release. Wait for GitHub source and CodeQL checks. Use free local review tools when hosted quotas run out. Resolve findings and repeat staging for each revision.
+   Use the assigned development account for commits, pushes and PRs. Verify the active login before writing. A different collaborator with write access must approve the current revision in GitHub after review and any applicable manual tests. A new push needs fresh approval. Never approve your own work through another account.
+5. Before opening the PR in a browser, check the latest review summaries, inline comments and all pages of review threads, including outdated threads. For every open CodeRabbit finding, verify it against the current code. Fix and test valid issues, then resolve addressed threads. Resolve false positives with a reason. If a decision belongs to the owner, reply in that thread with the evidence, tradeoff and decision needed, leave it open and list it in the handoff. Recheck after the last push. Never leave an unexplained open review thread. An intentional skip or rate limit is distinct from a completed review.
+6. With the game closed, run `pwsh -File tools/Install-Staged.ps1 -GameDir <game-folder>` to back up and replace only the DLL and verify the installed hash. Open the PR in Firefox or Chrome for testing. Stop. Leave the review decision to the independent reviewer under Files changed → Review changes → Approve.
 
 ## Ship it
 
-1. Ship only on an explicit release request. Fetch main and run `pwsh -File tools/Confirm-Release.ps1 -Number <PR>` on the staged branch. Stop if acceptance, the revision, the artifact or required checks cannot be verified. Recheck all PR checks, pending review feedback and any changes to main. Never bypass protection.
+1. Ship only on an explicit release request. Fetch main and run `pwsh -File tools/Confirm-Release.ps1 -Number <PR>` on the staged branch. Stop if independent approval, the revision, the artifact or required checks cannot be verified. Recheck all PR checks, pending review feedback and any changes to main. Never bypass protection.
 2. Merge the accepted PR with a merge commit pinned to the verified head SHA. Confirm the main tree matches the tested tree and main checks pass. Tag that merge, publish the tested DLL and a SHA-256 checksum in a GitHub release in this repository only. Verify the published tag and downloaded assets. Sync local main without overwriting work.
 3. Open the merged PR in Firefox or Chrome as the final step and report the release link.
