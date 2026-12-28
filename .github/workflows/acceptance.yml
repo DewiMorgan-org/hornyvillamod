@@ -1,0 +1,46 @@
+name: Test sign-off
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  statuses: write
+
+jobs:
+  record-sign-off:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # No checkout. Parse the event as data, never as shell or workflow source.
+      - name: Record owner acceptance for this revision
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, os, subprocess
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event_file:
+              event = json.load(event_file)
+          pr = event["pull_request"]
+          sha = pr["head"]["sha"]
+          old = event.get("changes", {}).get("body", {}).get("from") or ""
+          new = pr["body"] or ""
+          label = f"Accept after testing and review of `{sha}`"
+          def checked(body):
+              return any(line.strip() in (f"- [x] {label}", f"- [X] {label}") for line in body.splitlines())
+          state = "pending"
+          if event["action"] == "edited":
+              if checked(old) == checked(new):
+                  raise SystemExit(0)
+              owner = event["repository"]["owner"]["id"]
+              if (event["sender"]["id"] == owner and checked(new)
+                      and f"- [ ] {label}" in old.splitlines()):
+                  state = "success"
+          number = pr["number"]
+          detail = "Accepted" if state == "success" else "Waiting for owner testing and review"
+          subprocess.run([
+              "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/statuses/{sha}",
+              "--silent", "-f", "context=human-acceptance", "-f", f"state={state}",
+              "-f", f"description={detail} on PR #{number}", "-f", "target_url=" + pr["html_url"]
+          ], check=True)

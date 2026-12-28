@@ -5,3 +5,21 @@
 - Restrict rows, search, tooltips, media and exports to player-visible content. Show aggregate counts for undiscovered entries.
 - Build Debug and Release, run every PowerShell test in a fresh process, review the staged diff, and verify the installed DLL hash after deployment.
 - Keep game libraries, generated files, logs, local settings and personal data out of Git. Back up the installed DLL outside the plugins directory before replacing it.
+
+## Stage it
+
+1. Check status and fetch origin/main before editing. Start a topic branch from current main. Preserve existing work. Review the changes, bump the plugin and project version together, and build Debug and Release. Run all offline tests in fresh processes and the opt-in analyzer build. Resolve actionable findings.
+2. Review the staged diff and run `.github/Check-Source.ps1`. Fetch main again before committing. Integrate any new work, repeat checks and never force-push. Commit and push only the topic branch. Keep main, tags and releases unchanged.
+3. Rebuild from a clean archive of the exact commit and compare SHA-256. Store the verified DLL under `bin/staged/<full HEAD SHA>/HornyVillaPatches.dll` and its bare uppercase SHA-256 in the adjacent `.dll.sha256` file.
+4. Open a same-repository PR to main with a summary, test plan, uppercase DLL hash and this **unchecked** line, replacing HEAD with the full 40-character commit ID.
+
+       - [ ] Accept after testing and review of `HEAD`
+
+   A new commit requires a fresh unchecked line and hash. Resolve review findings and repeat staging for each revision. Wait for source and CodeQL checks. Use available free review tools and local fallback for quota limits. Only human-acceptance should remain pending.
+5. With the game closed, run `pwsh -File tools/Install-Staged.ps1 -GameDir <game-folder>` to back up and replace only the DLL and verify the installed hash. Open the PR in Firefox or Chrome for testing. Stop. Only the owner may tick the box after manual testing and code review. Never tick it on their behalf.
+
+## Ship it
+
+1. Ship only on an explicit release request. Fetch main and run `pwsh -File tools/Confirm-Release.ps1 -Number <PR>` on the staged branch. Stop if acceptance, the revision, the artifact or required checks cannot be verified. Recheck all PR checks, pending review feedback and any changes to main. Never bypass protection.
+2. Merge the accepted PR with a merge commit pinned to the verified head SHA. Confirm the main tree matches the tested tree and main checks pass. Tag that merge, publish the tested DLL and a SHA-256 checksum in a GitHub release in this repository only. Verify the published tag and downloaded assets. Sync local main without overwriting work.
+3. Open the merged PR in Firefox or Chrome as the final step and report the release link.
