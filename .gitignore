@@ -1,0 +1,10 @@
+/bin/
+/obj/
+/Lib/
+/Game.local.props
+*.ini
+*.ini.tmp
+*.dll
+*.zip
+*.csv
+*.log
