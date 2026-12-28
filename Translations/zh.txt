@@ -162,3 +162,4 @@ Claimed=已领取
 Manual purchase and confirmation=需手动购买并确认
 Restore the last tab=恢复上次的标签页
 Normal animations=正常动画
+Rewards applied. Summary incomplete.=奖励已发放。摘要显示不完整。

@@ -101,13 +101,14 @@ internal sealed partial class VillaPanel
             }
         }
 
-        internal void Finish(bool complete)
+        internal void Finish(bool complete, bool rendered)
         {
+            close.interactable = true;
             grid.sizeDelta = new Vector2(Columns * Width, Mathf.Max(View, ((count + Columns - 1) / Columns) * Height));
             if (!complete) status.text = UiText.Hint("Stopped early. Check your rewards before buying again.");
+            else if (!rendered) status.text = UiText.T("Rewards applied. Summary incomplete.");
             else if (UiText.Language == "en") status.text = $"{count} drops    /    {pages} reward groups";
             else status.text = $"{UiText.T("Drops")} · {count}    /    {UiText.T("Groups")} · {pages}";
-            close.interactable = true;
         }
 
         public void Dispose()

@@ -77,6 +77,7 @@ internal static class SkipTenPatch
             yield break;
         }
 
+        var applied = new List<List<LinkedContent>>();
         bool complete = false;
         try
         {
@@ -84,24 +85,41 @@ internal static class SkipTenPatch
                 // As in Close -> Init -> Open, without closing or replaying the window itself.
                 window.Init(next);
                 Prepare(window);
-            }, (page, drops) => {
-                if (active != summary) return false;
-                summary.Append(page, drops);
-                return true;
-            });
+            }, () => active == summary && window && window.IsOpened, applied);
         }
-        catch (Exception ex) { Plugin.Instance.LoggerWarning("Chest summary interrupted. " + ex); }
-        if (active == summary) summary.Finish(complete);
+        catch (Exception ex) { Plugin.Instance.LoggerWarning("Chest processing interrupted. " + ex); }
+        if (active != summary) yield break;
+
+        // Only touch the summary UI after the last game operation. A bad tile
+        // cannot strand the next page or cause an applied page to be retried.
+        bool rendered = RenderPages(applied, summary.Append);
+        if (active == summary) summary.Finish(complete, rendered);
+    }
+
+    internal static bool RenderPages(List<List<LinkedContent>> applied, Action<int, List<LinkedContent>> append)
+    {
+        bool rendered = true;
+        for (int i = 0; i < applied.Count; i++)
+        {
+            try { append(i + 1, applied[i]); }
+            catch (Exception ex)
+            {
+                rendered = false;
+                Plugin.Instance?.LoggerWarning($"Could not display reward page {i + 1}. {ex.Message}");
+            }
+        }
+        return rendered;
     }
 
     // The offline test supplies a recording action and the game's real page splitter.
     internal static bool ProcessPages(RewardsWindow window, Action<RewardsWindow> apply,
-        Action<LinkedContent> advance, Func<int, List<LinkedContent>, bool> append)
+        Action<LinkedContent> advance, Func<bool> isActive, List<List<LinkedContent>> applied)
     {
         var visited = new HashSet<LinkedContent>();
         const int maxPages = 128;
         for (int page = 1; page <= maxPages; page++)
         {
+            if (!isActive()) return false;
             var drops = new List<LinkedContent>();
             for (var item = Current(window); item != null; item = item.Next())
             {
@@ -113,7 +131,8 @@ internal static class SkipTenPatch
             // The same operation used by ShowTotal. Never retry a partial page.
             apply(window);
             if (Current(window) != null) throw new InvalidOperationException("The game did not finish the page.");
-            if (!append(page, drops)) return false;
+            applied.Add(drops);
+            if (!isActive()) return false;
             var next = Stored(window);
             if (next == null) return true;
             if (page == maxPages || visited.Contains(next)) break;

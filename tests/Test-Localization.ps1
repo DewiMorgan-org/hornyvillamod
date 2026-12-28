@@ -83,3 +83,20 @@ foreach ($alias in @{'German'='de';'ZH-HANS-TW'='zh-TW';'ZH-HANS-CN'='zh';'Portu
 $select.Invoke($null,@('English'))
 if ($lookup.Invoke($null,@('Overview')) -ne 'Overview') {throw 'English fallback'}
 "Passed embedded translation, heading, CSV and preference checks ($($keys.Count) labels per language)"
+
+$panelType = $mod.GetType('HornyVillaPatches.VillaPanel',$true)
+$csv = $panelType.GetMethod('CsvField', $flags)
+$originalCulture = [Globalization.CultureInfo]::CurrentCulture
+foreach ($c in 'en-US','de-DE','fr-FR','tr-TR','zh-TW','ru-RU') {
+    [Globalization.CultureInfo]::CurrentCulture = $c
+    foreach ($cell in ('=1+1', '   =100/2', '@Sample', '+SUM(1)', '-SUM(1)', "`t=1", "`n@Text", "`r`n-1+2")) {
+        $result = $csv.Invoke($null,@($cell))
+        if (!$result.StartsWith([string][char]34+[char]39)) {throw "$c formula character escaping"}
+    }
+    foreach ($cell in 'hello','汉字','"quote"','-78','+100',"line1,`nline2") {
+        $result = $csv.Invoke($null,@($cell))
+        if ($result -cne ('"'+$cell.Replace('"','""')+'"')) {throw "$c CSV quoting"}
+    }
+}
+'Passed CSV quoting and leading formula markers in six cultures'
+[Globalization.CultureInfo]::CurrentCulture = $originalCulture

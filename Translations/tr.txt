@@ -162,3 +162,4 @@ Claimed=Alındı
 Manual purchase and confirmation=Satın alma ve onay elle yapılır
 Restore the last tab=Son sekmeyi geri yükle
 Normal animations=Normal animasyonlar
+Rewards applied. Summary incomplete.=Ödüller alındı. Özet eksik.

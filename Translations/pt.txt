@@ -162,3 +162,4 @@ Claimed=Resgatado
 Manual purchase and confirmation=Compra e confirmação manuais
 Restore the last tab=Restaurar a última aba
 Normal animations=Animações normais
+Rewards applied. Summary incomplete.=Recompensas recebidas. Resumo incompleto.

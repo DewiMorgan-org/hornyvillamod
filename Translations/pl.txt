@@ -162,3 +162,4 @@ Claimed=Odebrano
 Manual purchase and confirmation=Ręczny zakup i potwierdzenie
 Restore the last tab=Przywróć ostatnią kartę
 Normal animations=Zwykłe animacje
+Rewards applied. Summary incomplete.=Nagrody przyznane. Podsumowanie niepełne.

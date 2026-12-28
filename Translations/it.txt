@@ -162,3 +162,4 @@ Claimed=Ritirato
 Manual purchase and confirmation=Acquisto e conferma manuali
 Restore the last tab=Riapri l’ultima scheda
 Normal animations=Animazioni normali
+Rewards applied. Summary incomplete.=Ricompense ricevute. Riepilogo incompleto.

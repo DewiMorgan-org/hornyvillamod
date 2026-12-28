@@ -162,3 +162,4 @@ Claimed=Получено
 Manual purchase and confirmation=Покупка и подтверждение вручную
 Restore the last tab=Открывать последнюю вкладку
 Normal animations=Обычные анимации
+Rewards applied. Summary incomplete.=Награды получены. Показаны не все награды.

@@ -162,3 +162,4 @@ Claimed=Abgeholt
 Manual purchase and confirmation=Kauf und Bestätigung von Hand
 Restore the last tab=Letzten Tab wieder öffnen
 Normal animations=Normale Animationen
+Rewards applied. Summary incomplete.=Belohnungen erhalten. Übersicht unvollständig.
