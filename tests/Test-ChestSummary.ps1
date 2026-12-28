@@ -29,7 +29,7 @@ $render = $patch.GetMethod('RenderPages', $flags)
 $option = $mod.GetType('HornyVillaPatches.LocalOptions').GetProperty('SkipTen', $flags)
 if (!$option.GetValue($null)) { throw 'Quick chest summary should default to on' }
 
-function Test-BatchSplit([int[]]$counts, [switch]$Interrupt, [int]$FailDrawing = 0, [switch]$CloseEarly) {
+function Test-BatchSplit([int[]]$counts, [switch]$Interrupt, [int]$FailDrawing = 0, [switch]$CloseEarly, [switch]$CloseBeforeFirst) {
     $win = New-TestNode $rw
     $head = $null
     $expected = [Collections.Generic.List[StripClub.Model.LinkedContent]]::new()
@@ -47,9 +47,12 @@ function Test-BatchSplit([int[]]$counts, [switch]$Interrupt, [int]$FailDrawing =
         if ($null -eq $head) { $head = $box } else { $head.Insert($box) }
     }
 
-    $result = @{ Calls = 0; Items = 0; Drawn = 0 }
+    $result = @{
+        Calls = 0; Items = 0; Drawn = 0; RenderedItems = 0
+        Mismatch = $false; Simulated = $false
+    }
     $applied = [Collections.Generic.List[Collections.Generic.List[StripClub.Model.LinkedContent]]]::new()
-    $active = [Func[bool]]{ !$CloseEarly -or $result.Calls -lt 1 }
+    $active = [Func[bool]]{ !$CloseBeforeFirst -and (!$CloseEarly -or $result.Calls -lt 1) }
     $advance = [Action[StripClub.Model.LinkedContent]]{
         param($next)
         $split.Invoke($win, @($next, 10))
@@ -62,8 +65,17 @@ function Test-BatchSplit([int[]]$counts, [switch]$Interrupt, [int]$FailDrawing =
     $append = [Action[int,Collections.Generic.List[StripClub.Model.LinkedContent]]]{
         param($page, $drops)
         $result.Drawn++
-        if ($page -ne $result.Drawn) { throw 'Wrong page number' }
-        if ($page -eq $FailDrawing) { throw 'Simulated UI failure' }
+        # RenderPages catches callback errors, so record failures for the caller.
+        if ($page -ne $result.Drawn -or $page -gt $applied.Count -or
+            $drops.Count -ne $applied[$page - 1].Count) { $result.Mismatch = $true }
+        foreach ($item in $drops) {
+            if (![object]::ReferenceEquals($item, $expected[$result.RenderedItems])) { $result.Mismatch = $true }
+            $result.RenderedItems++
+        }
+        if ($page -eq $FailDrawing) {
+            $result.Simulated = $true
+            throw 'Simulated UI failure'
+        }
     }
     $advance.Invoke($head)
     $shouldRun = $counts.Length -gt 1 -or $counts[0] -eq 10
@@ -71,11 +83,18 @@ function Test-BatchSplit([int[]]$counts, [switch]$Interrupt, [int]$FailDrawing =
         throw 'Wrong trigger decision'
     }
     if (!$shouldRun) { return 'Single chest kept its normal reveal' }
+    $pending = $rest.GetValue($win)
     try { $complete = $run.Invoke($null, @($win, $apply, $advance, $active, $applied)) }
     catch {
         if ($Interrupt -and $result.Calls -eq 1 -and !$applied.Count -and
+            $null -ne $pending -and [object]::ReferenceEquals($pending, $rest.GetValue($win)) -and
             $_.Exception.GetBaseException().Message -match 'did not finish') { return 'Stopped without retry' }
         throw
+    }
+    if ($CloseBeforeFirst) {
+        if ($complete -or $result.Calls -or $applied.Count -or
+            ![object]::ReferenceEquals($pending, $rest.GetValue($win))) { throw 'Processed a cancelled batch' }
+        return 'Stopped before first award'
     }
     if ($CloseEarly) {
         if ($complete -or $result.Calls -ne 1 -or $applied.Count -ne 1) {throw 'Continued after host closed'}
@@ -91,6 +110,9 @@ function Test-BatchSplit([int[]]$counts, [switch]$Interrupt, [int]$FailDrawing =
         throw 'Incomplete or repeated batch'
     }
     $rendered = $render.Invoke($null, @($applied, $append))
+    if ($result.Mismatch -or $result.RenderedItems -ne $expected.Count -or $result.Simulated -ne ($FailDrawing -gt 0)) {
+        throw 'Wrong rendered page, drop sequence or simulated failure'
+    }
     if ($rendered -ne ($FailDrawing -eq 0) -or $result.Drawn -ne $applied.Count -or $result.Calls -ne $applied.Count) {
         throw 'Drawing failed to report an error, skipped a later page or repeated a reward'
     }
@@ -105,6 +127,7 @@ Test-BatchSplit @(1,6,2,3,4,10,1,9,4,1)
 Test-BatchSplit @(1,1)
 Test-BatchSplit @(12,3,5)
 Test-BatchSplit @(2,3) -Interrupt
+Test-BatchSplit @(2,3) -CloseBeforeFirst
 Test-BatchSplit @(2,3) -CloseEarly
 foreach ($page in 1,5,10) { Test-BatchSplit @(3,3,3,3,3,3,3,3,3,3) -FailDrawing $page }
 $option.SetValue($null, $false)

@@ -56,8 +56,9 @@ internal static class SkipTenPatch
         try
         {
             active = new VillaPanel.ChestSummary(panel, __instance);
-            __instance.StartCoroutine(Reveal(__instance, active, first));
-            return false;
+            if (__instance.StartCoroutine(Reveal(__instance, active, first)) != null) return false;
+            Clear(__instance);
+            return true;
         }
         catch (Exception ex)
         {
@@ -145,8 +146,17 @@ internal static class SkipTenPatch
     {
         if (active != summary) return;
         var window = summary.Window;
-        Clear(window);
-        if (window && window.IsOpened) window.Close();
+        // Close synchronously opens any stored remainder. Keep Begin guarded
+        // until that handoff finishes so the game handles the next reveal.
+        // The current page might already be partly applied. Never replay it.
+        try
+        {
+            if (window && window.IsOpened) window.Close();
+        }
+        finally
+        {
+            if (active == summary) Clear(window);
+        }
     }
 
     [HarmonyPrefix, HarmonyPatch("OnDisable")]
