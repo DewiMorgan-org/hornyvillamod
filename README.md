@@ -8,6 +8,8 @@ Run `VillaToolsSetup.exe` to choose Villa Tools, [ScreenFamiliars](https://githu
 
 The optional viewer needs the [x64 .NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). It uses your local game files and can display explicit artwork on your desktop. Ordinary launches show animations unlocked in your local save. Play and save first. Use the Start menu or choose **Gallery → Villa → Float on desktop**. A comparison has one button per model. The viewer keeps running after the game closes. Exit it from the tray before changing its installation.
 
+Opening a Villa animation with the viewer installed stores localized Gallery labels and model IDs in `%LOCALAPPDATA%\ScreenFamiliars\villa-names.tsv`. Refresh the viewer to pick up the current game language. This cache supplies display names only.
+
 Rerun setup to repair or remove selected components. The viewer is installed under `%LOCALAPPDATA%\Programs\ScreenFamiliars`. Shortcut choices replace earlier selections. Setup leaves BepInEx, other plugins, settings and game saves alone during removal. Removal checks the installed files against the matching installer. Replaced files are backed up under `%LOCALAPPDATA%\VillaTools\Backups`.
 
 To build setup after compiling the Release DLL, run `pwsh -File Setup/Build.ps1` from the repository root with the .NET SDK and Windows .NET Framework 4.8 installed. Find the installer in `bin\Release`. Run `pwsh -File Setup/Build.ps1 -TestDownloads online` to exercise it in temporary folders using the actual downloads.

@@ -139,6 +139,7 @@ internal sealed partial class VillaPanel
             return;
         }
         currentMedia = media;
+        if (action != 0 && media.Models.Length > 0) DesktopViewer.ShareNames(rows);
         mediaAction = action;
         bool canBrowse = Adjacent(1) != null;
         previousMedia.gameObject.SetActive(canBrowse);
