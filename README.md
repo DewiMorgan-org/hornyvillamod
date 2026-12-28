@@ -61,3 +61,9 @@ dotnet build -c Debug -t:Rebuild -p:Review=true "-p:GameDir=$game"
 Close the game before replacing or removing the plugin. Look for **Villa Tools** and compatibility warnings in `BepInEx\LogOutput.log`. A game update can disable individual features. To reset preferences, rename `BepInEx\config\VillaToolsPublic.ini` while the game is closed. To uninstall, move the plugin DLL outside the plugins folder. Other plugins may still require BepInEx.
 
 This is an unofficial community project. The gallery uses the game's installed assets and Spine runtime.
+
+## License
+
+The authors dedicate the original Villa Tools code, documentation and translations to the public domain under [CC0 1.0 Universal](LICENSE). You can use, modify and share that work without attribution.
+
+The game, its artwork and other assets, and third-party libraries retain their own rights. Install the game and BepInEx separately. Villa Tools loads game content from your installation at runtime.
