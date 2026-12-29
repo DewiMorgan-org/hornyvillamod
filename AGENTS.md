@@ -28,7 +28,13 @@ Import relevant shared fixes as independent, public-safe edits with tests. Keep 
 5. Before opening the PR in a browser, check the latest review summaries, inline comments and all pages of review threads, including outdated threads. For every open CodeRabbit finding, verify it against the current code. Fix and test valid issues, then resolve addressed threads. Resolve false positives with a reason. If a decision belongs to the owner, reply in that thread with the evidence, tradeoff and decision needed, leave it open and list it in the handoff. Recheck after the last push. Never leave an unexplained open review thread. An intentional skip or rate limit is distinct from a completed review.
 6. With the game closed, run `pwsh -File tools/Install-Staged.ps1 -GameDir <game-folder>` to back up and replace only the DLL and verify the installed hash. Open the PR in Firefox or Chrome for testing. Stop. Leave the review decision to the independent reviewer under Files changed → Review changes → Approve.
 
+### Installer checks
+
+For release candidates, build `VillaToolsSetup.exe` using `pwsh -File Setup/Build.ps1` after the Release DLL. Compare the installer SHA-256 with the clean archive rebuild, store both it and its checksum beside the staged DLL, and run the isolated installer checks with `-TestDownloads online`. Verify the viewer URL and matching digest in Setup and DesktopViewer. Keep downloaded dependencies out of Git and release assets. Include the installer checksum and optional component test cases in the PR.
+
 ## Ship it
+
+On an explicitly requested release, verify the staged installer's checksum and its embedded DLL against the accepted revision. Publish the installer and its checksum alongside the DLL and checksum in this repository and verify the downloads.
 
 1. Ship only on an explicit release request. Fetch main and run `pwsh -File tools/Confirm-Release.ps1 -Number <PR>` on the staged branch. Stop if independent approval, the revision, the artifact or required checks cannot be verified. Recheck all PR checks, pending review feedback and any changes to main. Never bypass protection.
 2. Merge the accepted PR with a merge commit pinned to the verified head SHA. Confirm the main tree matches the tested tree and main checks pass. Tag that merge, publish the tested DLL and a SHA-256 checksum in a GitHub release in this repository only. Verify the published tag and downloaded assets. Sync local main without overwriting work.

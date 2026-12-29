@@ -1,4 +1,5 @@
 Overview=Przegląd
+Float on desktop=Pokaż na pulpicie
 Toggles=Opcje
 Balances=Salda
 Events=Wydarzenia

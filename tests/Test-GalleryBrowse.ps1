@@ -34,6 +34,13 @@ function Add-MediaRow([string]$name, [bool]$picture, [bool]$villa) {
 }
 $first = Add-MediaRow 'First' $true $true
 $photo = Add-MediaRow 'Photo' $true $false
+$costume = Add-MediaRow "Fancy`tOutfit" $true $true
+$previewType.GetField('Models', $instanceFlags).SetValue($costume, [int[]]@(10, 81))
+$labels = $mod.GetType('HornyVillaPatches.DesktopViewer', $true).GetMethod('Labels', $flags)
+$text = $labels.Invoke($null, (, $rows)).Replace("`r", "")
+if ($text -cne "10`tFirst`n81`tFancy Outfit`n") { throw 'Wrong desktop model labels' }
+$rows.RemoveAt($rows.Count - 1)
+'Passed base and skin label mapping without photo leakage'
 $other = Add-MediaRow 'Other' $false $false
 $last = Add-MediaRow 'Last' $true $true
 $current = $panelType.GetField('currentMedia', $instanceFlags)

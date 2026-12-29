@@ -1,4 +1,5 @@
 Overview=Riepilogo
+Float on desktop=Mostra sul desktop
 Toggles=Opzioni
 Balances=Saldi
 Events=Eventi

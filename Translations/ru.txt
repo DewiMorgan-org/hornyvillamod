@@ -1,4 +1,5 @@
 Overview=Обзор
+Float on desktop=На рабочий стол
 Toggles=Настройки
 Balances=Баланс
 Events=События

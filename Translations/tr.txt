@@ -1,4 +1,5 @@
 Overview=Özet
+Float on desktop=Masaüstünde göster
 Toggles=Ayarlar
 Balances=Bakiyeler
 Events=Etkinlikler

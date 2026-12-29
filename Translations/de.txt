@@ -1,4 +1,5 @@
 Overview=Übersicht
+Float on desktop=Auf den Desktop
 Toggles=Optionen
 Balances=Guthaben
 Events=Events

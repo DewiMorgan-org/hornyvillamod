@@ -1,10 +1,13 @@
 /bin/
 /obj/
+/Setup/Artwork/bin/
+/Setup/Artwork/obj/
 /Lib/
 /Game.local.props
 *.ini
 *.ini.tmp
 *.dll
 *.zip
+*.exe
 *.csv
 *.log
