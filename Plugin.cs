@@ -8,7 +8,7 @@ using HarmonyLib;
 
 namespace HornyVillaPatches;
 
-[BepInPlugin(Id, "Villa Tools", "1.0.6")]
+[BepInPlugin(Id, "Villa Tools", "1.0.7")]
 public class Plugin : BaseUnityPlugin
 {
     private const string Id = "com.dewimorgan.villatools";
