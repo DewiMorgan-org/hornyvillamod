@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 
@@ -68,8 +69,27 @@ namespace VillaSetup
         }
     }
 
+    // Dispatch IDs from Windows Script Host's wshom type library.
+    [ComImport, Guid("41904400-BE18-11D3-A28B-00104BD35090"), InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
+    internal interface IWshShell3
+    {
+        [DispId(1002)] IWshShortcut CreateShortcut(string path);
+    }
+
+    [ComImport, Guid("F935DC23-1CF0-11D0-ADB9-00C04FD58A0B"), InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
+    internal interface IWshShortcut
+    {
+        [DispId(1000)] string Arguments { get; set; }
+        [DispId(1005)] string TargetPath { get; set; }
+        [DispId(1007)] string WorkingDirectory { get; set; }
+        [DispId(2001)] void Save();
+    }
+
     internal sealed class Install
     {
+        internal static IWshShell3 Shell() =>
+            (IWshShell3)Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
+
         internal const string Viewer = "ScreenFamiliars.exe";
         internal const string Plugin = @"BepInEx\plugins\HornyVillaPatches\HornyVillaPatches.dll";
         const string ViewerUrl = "https://github.com/DewiMorgan-org/ScreenFamiliars/releases/download/v1.0.0-preview.4/ScreenFamiliars.exe";
@@ -141,10 +161,10 @@ namespace VillaSetup
             if (string.IsNullOrWhiteSpace(folder)) throw new IOException("Windows shortcut directory is unavailable.");
             string path = Path.Combine(folder, LinkName);
             if (!selected && !File.Exists(path)) return;
-            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
+            var shell = Shell();
             if (File.Exists(path))
             {
-                dynamic current = shell.CreateShortcut(path);
+                var current = shell.CreateShortcut(path);
                 if (!string.Equals(current.TargetPath, Exe, StringComparison.OrdinalIgnoreCase))
                     throw new IOException("Unrelated shortcut found " + path);
             }
@@ -152,7 +172,7 @@ namespace VillaSetup
             string temp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".lnk");
             try
             {
-                dynamic link = shell.CreateShortcut(temp);
+                var link = shell.CreateShortcut(temp);
                 link.TargetPath = Exe;
                 link.Arguments = (Arguments + (startup ? " --startup" : "")).Trim();
                 link.WorkingDirectory = Path.GetDirectoryName(Exe);

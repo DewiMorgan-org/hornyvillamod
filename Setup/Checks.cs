@@ -71,8 +71,10 @@ namespace VillaSetup
                 plan.Pets = plan.Startup = plan.Desktop = true;
                 Apply();
                 Require(File.Exists(link) && File.Exists(plan.Exe), "viewer only");
-                dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-                dynamic shortcut = shell.CreateShortcut(link);
+                var shell = Install.Shell();
+                var shortcut = shell.CreateShortcut(link);
+                Require(shortcut.TargetPath == plan.Exe && shortcut.WorkingDirectory == Path.GetDirectoryName(plan.Exe), "startup target");
+                Require(shell.CreateShortcut(Path.Combine(plan.Desk, Install.LinkName)).Arguments == Install.Arguments, "desktop mode");
                 Require(shortcut.Arguments == (Install.Arguments + " --startup").Trim(), "startup mode");
                 plan.Remove = true;
                 Apply();

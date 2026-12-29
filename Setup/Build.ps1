@@ -8,7 +8,7 @@ if ($sdk -notmatch '^(\S+) \[(.+)\]$') { throw 'Install the .NET SDK.' }
 $csc = Join-Path $Matches[2] "$($Matches[1])\Roslyn\bincore\csc.dll"
 $dll = Join-Path $root 'bin\Release\netstandard2.1\HornyVillaPatches.dll'
 if (!(Test-Path -LiteralPath $dll)) { throw 'Build the Release plugin first.' }
-$refs = foreach ($name in 'mscorlib','System','System.Core','System.Windows.Forms','System.Drawing','System.IO.Compression','System.Net.Http','Microsoft.CSharp') {
+$refs = foreach ($name in 'mscorlib','System','System.Core','System.Windows.Forms','System.Drawing','System.IO.Compression','System.Net.Http') {
     "/reference:$lib\$name.dll"
 }
 $target = Join-Path $root 'bin\Release\VillaToolsSetup.exe'
