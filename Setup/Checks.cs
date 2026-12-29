@@ -17,6 +17,16 @@ namespace VillaSetup
         }
         [STAThread] static void Main(string[] args)
         {
+            foreach (var old in new[] {
+                "A5928E467828660D9B7032A6A2B53E49D79634E3323816FD95863D8854FD4A48",
+                "46BE439CA113F6F71CF472271F4B58E8AE1D2C1A2BB480D3794B72A024B33733",
+                "E01116882C1824DEEF2E7DD91B34FC7967E9B96AD6CF8D910EEADFD74912F0D9",
+            })
+            {
+                Require(Install.CanChangeViewer(old, false), "upgrade older viewer");
+                Require(!Install.CanChangeViewer(old, true), "preserve older viewer on uninstall");
+            }
+            Require(!Install.CanChangeViewer(new string('F', 64), false), "preserve unknown viewer");
             string root = Path.Combine(Path.GetTempPath(), "VillaSetup-" + Guid.NewGuid().ToString("N"));
             var plan = new Install
             {

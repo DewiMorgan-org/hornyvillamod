@@ -12,7 +12,9 @@ Opening a Villa animation with the viewer installed stores localized Gallery lab
 
 Rerun setup to repair or remove selected components. The viewer is installed under `%LOCALAPPDATA%\Programs\ScreenFamiliars`. Shortcut choices replace earlier selections. Setup leaves BepInEx, other plugins, settings and game saves alone during removal. Removal checks the installed files against the matching installer. Replaced files are backed up under `%LOCALAPPDATA%\VillaTools\Backups`.
 
-To build setup after compiling the Release DLL, run `pwsh -File Setup/Build.ps1` from the repository root with the .NET SDK and Windows .NET Framework 4.8 installed. Find the installer in `bin\Release`. Run `pwsh -File Setup/Build.ps1 -TestDownloads online` to exercise it in temporary folders using the actual downloads.
+The teal house icon identifies this installer. Setup can upgrade ScreenFamiliars previews 1–3 to [preview 4](https://github.com/DewiMorgan-org/ScreenFamiliars/releases/tag/v1.0.0-preview.4). Update the viewer too if you use **Float on desktop**. The Gallery verifies the viewer version before launching it.
+
+To build setup after compiling the Release DLL, run `pwsh -File Setup/Build.ps1` from the repository root with the .NET 10 SDK and Windows .NET Framework 4.8 installed. Find the installer in `bin\Release`. Run `pwsh -File Setup/Build.ps1 -TestDownloads online` to exercise it in temporary folders using the actual downloads.
 
 ## Install
 

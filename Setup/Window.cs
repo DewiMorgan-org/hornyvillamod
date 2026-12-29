@@ -28,6 +28,7 @@ namespace VillaSetup
 
         internal Window()
         {
+            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             Text = "Villa Tools setup";
             Font = new Font("Segoe UI", 10);
             AutoScaleMode = AutoScaleMode.Dpi;

@@ -9,7 +9,7 @@ namespace HornyVillaPatches;
 
 internal static class DesktopViewer
 {
-    private const string ReleaseHash = "46BE439CA113F6F71CF472271F4B58E8AE1D2C1A2BB480D3794B72A024B33733";
+    private const string ReleaseHash = "FDA76A306792FA35AB5C93ECAD4724853433FE4CA57633CA3D19FEA28CC121EF";
     private static string Folder => Path.Combine(Environment.GetFolderPath(
         Environment.SpecialFolder.LocalApplicationData), "Programs", "ScreenFamiliars");
     private static string Viewer => Path.Combine(Folder, "ScreenFamiliars.exe");
