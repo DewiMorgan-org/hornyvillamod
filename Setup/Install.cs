@@ -92,13 +92,19 @@ namespace VillaSetup
 
         internal const string Viewer = "ScreenFamiliars.exe";
         internal const string Plugin = @"BepInEx\plugins\HornyVillaPatches\HornyVillaPatches.dll";
-        const string ViewerUrl = "https://github.com/DewiMorgan-org/ScreenFamiliars/releases/download/v1.0.0-preview.4/ScreenFamiliars.exe";
-        const string ViewerHash = "FDA76A306792FA35AB5C93ECAD4724853433FE4CA57633CA3D19FEA28CC121EF";
+        const string ViewerVersion = "1.0.0-preview.5";
+        const string ViewerUrl = "https://github.com/DewiMorgan-org/ScreenFamiliars/releases/download/v" + ViewerVersion + "/ScreenFamiliars.exe";
+        const string ViewerHash = "5DC419646E10673A92196686E44EA3AFEA0B4B27C3D174774614A5E77C514BB4";
+        internal static bool KeepNewerViewer(string version) =>
+            DesktopUpdates.ReleaseVersion.Parse(version) is Version installed &&
+            installed > DesktopUpdates.ReleaseVersion.Parse(ViewerVersion);
+
         internal static bool CanChangeViewer(string installed, bool remove)
         {
             if (installed == null || installed == ViewerHash) return true;
             // Only upgrade known earlier releases. Removal requires a matching installer.
-            return !remove && (installed == "A5928E467828660D9B7032A6A2B53E49D79634E3323816FD95863D8854FD4A48" ||
+            return !remove && (installed == "FDA76A306792FA35AB5C93ECAD4724853433FE4CA57633CA3D19FEA28CC121EF" ||
+                               installed == "A5928E467828660D9B7032A6A2B53E49D79634E3323816FD95863D8854FD4A48" ||
                                installed == "46BE439CA113F6F71CF472271F4B58E8AE1D2C1A2BB480D3794B72A024B33733" ||
                                installed == "E01116882C1824DEEF2E7DD91B34FC7967E9B96AD6CF8D910EEADFD74912F0D9");
         }
@@ -206,7 +212,8 @@ namespace VillaSetup
                 Status("Downloading and verifying BepInEx 5 x64…");
                 loader = await Verified(LoaderUrl, LoaderHash);
             }
-            if (Pets && !Remove)
+            bool preserve = Pets && !Remove && KeepNewerViewer(DesktopUpdates.ReleaseVersion.ViewerAt(Exe));
+            if (Pets && !Remove && !preserve)
             {
                 Status("Downloading and verifying ScreenFamiliars…");
                 app = await Verified(ViewerUrl, ViewerHash);
@@ -229,9 +236,14 @@ namespace VillaSetup
                 if (Pets)
                 {
                     string installed = File.Exists(Exe) ? Changes.Hash(File.ReadAllBytes(Exe)) : null;
-                    if (!CanChangeViewer(installed, Remove))
-                        throw new IOException("A different viewer is installed. Remove it with its original installer first.");
-                    changes.Write(Exe, app, true);
+                    if (!Remove && KeepNewerViewer(DesktopUpdates.ReleaseVersion.ViewerAt(Exe)))
+                        Status("Keeping newer ScreenFamiliars.");
+                    else
+                    {
+                        if (preserve || !CanChangeViewer(installed, Remove))
+                            throw new IOException("A different viewer is installed. Use its matching installer.");
+                        changes.Write(Exe, app, true);
+                    }
                     Link(changes, Menu, !Remove);
                     Link(changes, Desk, !Remove && Desktop);
                     Link(changes, Login, !Remove && Startup, true);

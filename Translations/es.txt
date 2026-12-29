@@ -1,4 +1,11 @@
 Overview=Resumen
+Check for updates=Buscar actualizaciones
+Checking for updates…=Buscando actualizaciones…
+Update check failed=Error al buscar actualizaciones
+Up to date=Al día
+Downloaded=Descargado
+Not installed=Sin instalar
+Unknown version=Versión desconocida
 Float on desktop=Flotar en el escritorio
 Toggles=Opciones
 Balances=Saldos

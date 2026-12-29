@@ -1,4 +1,11 @@
 Overview=概览
+Check for updates=检查更新
+Checking for updates…=正在检查更新…
+Update check failed=检查更新失败
+Up to date=已是最新版本
+Downloaded=已下载
+Not installed=未安装
+Unknown version=未知版本
 Float on desktop=显示到桌面
 Toggles=设置
 Balances=余额

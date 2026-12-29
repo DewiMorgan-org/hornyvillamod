@@ -1,4 +1,11 @@
 Overview=Riepilogo
+Check for updates=Cerca aggiornamenti
+Checking for updates…=Ricerca aggiornamenti…
+Update check failed=Verifica non riuscita
+Up to date=Aggiornato
+Downloaded=Scaricato
+Not installed=Non installato
+Unknown version=Versione sconosciuta
 Float on desktop=Mostra sul desktop
 Toggles=Opzioni
 Balances=Saldi

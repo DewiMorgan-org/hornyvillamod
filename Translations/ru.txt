@@ -1,4 +1,11 @@
 Overview=Обзор
+Check for updates=Проверить обновления
+Checking for updates…=Проверка обновлений…
+Update check failed=Ошибка проверки обновлений
+Up to date=Актуальная версия
+Downloaded=Загружено
+Not installed=Не установлено
+Unknown version=Неизвестная версия
 Float on desktop=На рабочий стол
 Toggles=Настройки
 Balances=Баланс

@@ -30,7 +30,7 @@ Import relevant shared fixes as independent, public-safe edits with tests. Keep 
 
 ### Installer checks
 
-For release candidates, build `VillaToolsSetup.exe` using `pwsh -File Setup/Build.ps1` after the Release DLL. Compare the installer SHA-256 with the clean archive rebuild, store both it and its checksum beside the staged DLL, and run the isolated installer checks with `-TestDownloads online`. Verify the viewer URL and matching digest in Setup and DesktopViewer. Keep downloaded dependencies out of Git and release assets. Include the installer checksum and optional component test cases in the PR.
+For release candidates, build `VillaToolsSetup.exe` using `pwsh -File Setup/Build.ps1` after the Release DLL. Compare the installer SHA-256 with the clean archive rebuild, store both it and its checksum beside the staged DLL, and run the isolated installer checks with `-TestDownloads online`. Verify the installer download URL and digest. Test Gallery with the minimum supported viewer and a newer one, and verify Setup keeps newer installs. Keep downloaded dependencies out of Git and release assets. Include the installer checksum and optional component test cases in the PR.
 
 ## Ship it
 
