@@ -1,4 +1,11 @@
 Overview=Özet
+Check for updates=Güncellemeleri denetle
+Checking for updates…=Güncellemeler denetleniyor…
+Update check failed=Denetim başarısız
+Up to date=Güncel
+Downloaded=İndirildi
+Not installed=Yüklü değil
+Unknown version=Bilinmeyen sürüm
 Float on desktop=Masaüstünde göster
 Toggles=Ayarlar
 Balances=Bakiyeler

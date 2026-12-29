@@ -17,6 +17,8 @@ namespace VillaSetup
         }
         [STAThread] static void Main(string[] args)
         {
+            Require(Install.KeepNewerViewer("1.0.0-preview.5") && Install.KeepNewerViewer("1.0.0") &&
+                !Install.KeepNewerViewer("1.0.0-preview.4") && !Install.KeepNewerViewer(null), "prevent viewer downgrade");
             foreach (var old in new[] {
                 "A5928E467828660D9B7032A6A2B53E49D79634E3323816FD95863D8854FD4A48",
                 "46BE439CA113F6F71CF472271F4B58E8AE1D2C1A2BB480D3794B72A024B33733",
@@ -76,6 +78,19 @@ namespace VillaSetup
                 Require(shortcut.TargetPath == plan.Exe && shortcut.WorkingDirectory == Path.GetDirectoryName(plan.Exe), "startup target");
                 Require(shell.CreateShortcut(Path.Combine(plan.Desk, Install.LinkName)).Arguments == Install.Arguments, "desktop mode");
                 Require(shortcut.Arguments == (Install.Arguments + " --startup").Trim(), "startup mode");
+                string newer = Environment.GetEnvironmentVariable("VILLATOOLS_TEST_VIEWER");
+                if (!string.IsNullOrEmpty(newer))
+                {
+                    byte[] original = File.ReadAllBytes(plan.Exe);
+                    File.Copy(newer, plan.Exe, true);
+                    plan.Download = url => throw new Exception("unexpected downgrade");
+                    Apply();
+                    Require(System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(plan.Exe), File.ReadAllBytes(newer)), "preserve newer viewer");
+                    plan.Remove = true;
+                    Reject(Apply, "remove newer viewer");
+                    File.WriteAllBytes(plan.Exe, original);
+                    plan.Download = fetch;
+                }
                 plan.Remove = true;
                 Apply();
                 Require(!File.Exists(plan.Exe) && !File.Exists(link) && File.Exists(mod), "remove viewer");

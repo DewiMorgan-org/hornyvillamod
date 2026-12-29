@@ -1,4 +1,11 @@
 Overview=Przegląd
+Check for updates=Sprawdź aktualizacje
+Checking for updates…=Sprawdzanie aktualizacji…
+Update check failed=Nie udało się sprawdzić aktualizacji
+Up to date=Aktualna wersja
+Downloaded=Pobrano
+Not installed=Nie zainstalowano
+Unknown version=Nieznana wersja
 Float on desktop=Pokaż na pulpicie
 Toggles=Opcje
 Balances=Salda

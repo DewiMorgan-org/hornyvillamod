@@ -22,7 +22,7 @@ if ($TestDownloads) {
 $icon = Join-Path $root 'bin\Release\Villa.ico'
 dotnet run --project "$PSScriptRoot\Artwork\Artwork.csproj" -c Release --no-launch-profile -- $icon
 if ($LASTEXITCODE) { throw 'Installer icon generation failed' }
-dotnet $csc /nologo /nostdlib /noconfig /platform:x64 /deterministic /optimize+ $kind "/win32icon:$icon" "/out:$target" "/resource:$dll,VillaTools.dll" $refs "$PSScriptRoot\Steam.cs" "$PSScriptRoot\Install.cs" "$PSScriptRoot\$entry"
+dotnet $csc /nologo /nostdlib /noconfig /platform:x64 /deterministic /optimize+ $kind "/win32icon:$icon" "/out:$target" "/resource:$dll,VillaTools.dll" $refs "$root\ReleaseVersion.cs" "$PSScriptRoot\Steam.cs" "$PSScriptRoot\Install.cs" "$PSScriptRoot\$entry"
 if ($LASTEXITCODE) { throw 'Setup compilation failed' }
 if ($TestDownloads) {
     & $target $TestDownloads

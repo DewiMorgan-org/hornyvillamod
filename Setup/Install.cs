@@ -92,8 +92,13 @@ namespace VillaSetup
 
         internal const string Viewer = "ScreenFamiliars.exe";
         internal const string Plugin = @"BepInEx\plugins\HornyVillaPatches\HornyVillaPatches.dll";
-        const string ViewerUrl = "https://github.com/DewiMorgan-org/ScreenFamiliars/releases/download/v1.0.0-preview.4/ScreenFamiliars.exe";
+        const string ViewerVersion = "1.0.0-preview.4";
+        const string ViewerUrl = "https://github.com/DewiMorgan-org/ScreenFamiliars/releases/download/v" + ViewerVersion + "/ScreenFamiliars.exe";
         const string ViewerHash = "FDA76A306792FA35AB5C93ECAD4724853433FE4CA57633CA3D19FEA28CC121EF";
+        internal static bool KeepNewerViewer(string version) =>
+            DesktopUpdates.ReleaseVersion.Parse(version) is Version installed &&
+            installed > DesktopUpdates.ReleaseVersion.Parse(ViewerVersion);
+
         internal static bool CanChangeViewer(string installed, bool remove)
         {
             if (installed == null || installed == ViewerHash) return true;
@@ -206,7 +211,8 @@ namespace VillaSetup
                 Status("Downloading and verifying BepInEx 5 x64…");
                 loader = await Verified(LoaderUrl, LoaderHash);
             }
-            if (Pets && !Remove)
+            bool preserve = Pets && !Remove && KeepNewerViewer(DesktopUpdates.ReleaseVersion.ViewerAt(Exe));
+            if (Pets && !Remove && !preserve)
             {
                 Status("Downloading and verifying ScreenFamiliars…");
                 app = await Verified(ViewerUrl, ViewerHash);
@@ -229,9 +235,14 @@ namespace VillaSetup
                 if (Pets)
                 {
                     string installed = File.Exists(Exe) ? Changes.Hash(File.ReadAllBytes(Exe)) : null;
-                    if (!CanChangeViewer(installed, Remove))
-                        throw new IOException("A different viewer is installed. Remove it with its original installer first.");
-                    changes.Write(Exe, app, true);
+                    if (!Remove && KeepNewerViewer(DesktopUpdates.ReleaseVersion.ViewerAt(Exe)))
+                        Status("Keeping newer ScreenFamiliars.");
+                    else
+                    {
+                        if (preserve || !CanChangeViewer(installed, Remove))
+                            throw new IOException("A different viewer is installed. Use its matching installer.");
+                        changes.Write(Exe, app, true);
+                    }
                     Link(changes, Menu, !Remove);
                     Link(changes, Desk, !Remove && Desktop);
                     Link(changes, Login, !Remove && Startup, true);

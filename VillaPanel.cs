@@ -213,7 +213,9 @@ internal sealed partial class VillaPanel : MonoBehaviour
         Paint(confirm, true, "Confirm");
         cancel = MakeButton(card, "Cancel", 865, 652, 101, 39, ClearPending);
         MakeButton(card, "Refresh", 24, 700, 104, 39, () => { ClearPending(); Refresh(); });
-        position = Label(card, "", 145, 700, 300, 39, 16, Ink);
+        position = Label(card, "", 145, 700, 218, 39, 16, Ink);
+        updates = MakeButton(card, "Check for updates", 374, 700, 257, 39, () => _ = CheckUpdates());
+        updates.interactable = !checking;
         reset = MakeButton(card, "Reset comparison", 774, 700, 192, 39, () => { ClearPending(); data.Reset(); Refresh(); });
         export = MakeButton(card, "Export CSV", 643, 700, 119, 39, ExportCsv);
         BuildReader(card);

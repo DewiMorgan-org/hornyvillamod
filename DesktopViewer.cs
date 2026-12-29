@@ -3,16 +3,15 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
+using DesktopUpdates;
 
 namespace HornyVillaPatches;
 
 internal static class DesktopViewer
 {
-    private const string ReleaseHash = "FDA76A306792FA35AB5C93ECAD4724853433FE4CA57633CA3D19FEA28CC121EF";
     private static string Folder => Path.Combine(Environment.GetFolderPath(
         Environment.SpecialFolder.LocalApplicationData), "Programs", "ScreenFamiliars");
-    private static string Viewer => Path.Combine(Folder, "ScreenFamiliars.exe");
+    internal static string Viewer => Path.Combine(Folder, "ScreenFamiliars.exe");
     internal static bool Installed => File.Exists(Viewer);
 
     // Gallery model IDs match the bundle folders. A skin comparison's title
@@ -54,9 +53,8 @@ internal static class DesktopViewer
     {
         if (model <= 0) throw new ArgumentOutOfRangeException(nameof(model));
         using var input = File.OpenRead(Viewer);
-        using var digest = SHA256.Create();
-        if (BitConverter.ToString(digest.ComputeHash(input)).Replace("-", "") != ReleaseHash)
-            throw new InvalidOperationException("Use the matching ScreenFamiliars preview from Setup.");
+        if (!ReleaseVersion.Compatible(ReleaseVersion.ViewerAt(Viewer)))
+            throw new InvalidOperationException("Install ScreenFamiliars " + ReleaseVersion.MinimumViewer + " or later.");
         string arguments = "--villa " + model.ToString(CultureInfo.InvariantCulture);
         using var process = Process.Start(new ProcessStartInfo(Viewer, arguments)
         {
