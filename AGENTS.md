@@ -1,5 +1,7 @@
 # Working on Villa Tools
 
+Keep the canonical checkout on main. Do development, builds, staging, and clean-archive verification in a separate session worktree on its own branch. Paths such as `bin/staged` below are relative to that worktree. Supply `GameDir` explicitly or use a worktree-local `Game.local.props`; keep settings and generated output out of the canonical checkout. Preserve any other session's work and coordinate linked worktree branches before switching them.
+
 - Check Git status and fetch the latest main before editing and before committing when a remote exists. Preserve other contributors’ changes.
 - Keep the game and reference sources read-only. Build against the installed assemblies using GameDir.
 - Restrict rows, search, tooltips, media and exports to player-visible content. Show aggregate counts for undiscovered entries.
